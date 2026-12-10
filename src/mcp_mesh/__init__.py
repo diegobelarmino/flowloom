@@ -7,6 +7,7 @@ from .model import (
     Message,
     Model,
     ModelError,
+    ReplayModel,
     Reply,
     ScriptedModel,
     ToolCall,
@@ -15,7 +16,7 @@ from .model import (
     reply_to_dict,
 )
 from .openai_compat import OpenAICompatModel
-from .trace import Trace
+from .trace import Trace, compare_events, load_events
 from .transport import MCPError, StdioSession
 
 __version__ = "0.1.0"
@@ -32,12 +33,15 @@ __all__ = [
     "ModelError",
     "OpenAICompatModel",
     "Reply",
+    "ReplayModel",
     "ScriptedModel",
     "StdioSession",
     "ToolCall",
     "ToolSpec",
     "Trace",
     "Usage",
+    "compare_events",
+    "load_events",
     "load_flow",
     "reply_from_dict",
     "reply_to_dict",

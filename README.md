@@ -85,9 +85,10 @@ prompt = "Write a short summary with a final recommendation."
 | `mcp-mesh run flow.toml --script replies.json` | Overrides the scripted model from the flow. |
 | `mcp-mesh run flow.toml --trace run.jsonl` | Writes one JSON event per step. |
 | `mcp-mesh validate flow.toml` | Validates the TOML and prints agents and servers. |
+| `mcp-mesh replay run.jsonl` | Re-runs a recorded trace and diffs it against the original. |
 | `mcp-mesh --versao` | Prints the installed version. |
 
-Exit codes: `0` success, `2` configuration or runtime error.
+Exit codes: `0` success, `1` replay divergence, `2` configuration or runtime error.
 
 ## Models
 
@@ -147,11 +148,32 @@ That is what makes the tests offline: `tests/stub_server.py` is a real stdio MCP
 Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
 `supervisor.decision`, `supervisor.agent_result`, `flow.done`.
 
+## Replay
+
+Because every reply is in the trace, a run can be reproduced without a model:
+
+```bash
+mcp-mesh run examples/flow.toml --task "preciso de 500 parafusos M6" --trace run.jsonl
+mcp-mesh replay run.jsonl
+# replay: 10 event(s) recorded, 10 produced
+# output: Resumo: use parafuso-m6 ...
+# trace identical
+```
+
+`replay` rebuilds the model answers from the `agent.reply` events, re-runs the flow
+(tools are executed again against the real MCP servers) and compares the new trace
+with the recorded one, ignoring timestamps.
+
+- exit `0` — identical traces
+- exit `1` — divergences are printed, up to ten
+
+Useful after a refactor: if the trace still matches, behaviour did not change.
+
 ## Roadmap
 
 - [ ] HTTP/SSE transport (today: stdio only)
 - [x] OpenAI-compatible model adapter (DeepSeek included)
-- [ ] `mcp-mesh replay run.jsonl` — re-run a trace without a model
+- [x] `mcp-mesh replay run.jsonl` — re-run a trace without a model
 - [ ] Parallel fan-out and fan-in
 - [ ] Cost/token accounting per agent
 

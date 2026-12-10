@@ -141,3 +141,31 @@ def reply_to_dict(resposta: Reply) -> dict[str, Any]:
     if resposta.usage is not None:
         dados["usage"] = resposta.usage.as_dict()
     return dados
+
+
+class ReplayModel:
+    """Replays the replies recorded in a trace, in order."""
+
+    def __init__(self, replies: Iterable[Reply]) -> None:
+        self._replies = list(replies)
+        self.consumidas: list[Reply] = []
+
+    def __len__(self) -> int:
+        return len(self._replies)
+
+    def reply(self, messages: Sequence[Message], tools: Sequence[ToolSpec]) -> Reply:
+        if not self._replies:
+            return Reply()
+        resposta = self._replies.pop(0)
+        self.consumidas.append(resposta)
+        return resposta
+
+    @classmethod
+    def from_events(cls, events: Iterable[Mapping[str, Any]]) -> ReplayModel:
+        """Builds a model from the ``agent.reply`` events of a trace."""
+        return cls(
+            reply_from_dict(evento, f"agent.reply #{indice}")
+            for indice, evento in enumerate(
+                [evento for evento in events if evento.get("event") == "agent.reply"], start=1
+            )
+        )

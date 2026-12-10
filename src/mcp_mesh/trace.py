@@ -10,6 +10,48 @@ from types import TracebackType
 from typing import Any, TextIO
 
 
+def load_events(path: str | Path) -> list[dict[str, Any]]:
+    """Reads a JSONL trace, skipping blank lines."""
+    arquivo = Path(path)
+    eventos: list[dict[str, Any]] = []
+    for numero, linha in enumerate(arquivo.read_text(encoding="utf-8").splitlines(), 1):
+        linha = linha.strip()
+        if not linha:
+            continue
+        try:
+            evento = json.loads(linha)
+        except json.JSONDecodeError as erro:
+            raise ValueError(f"{arquivo.name} line {numero}: invalid JSON ({erro}).") from erro
+        if not isinstance(evento, dict):
+            raise ValueError(f"{arquivo.name} line {numero}: event must be an object.")
+        eventos.append(evento)
+    return eventos
+
+
+def _assinatura(evento: dict[str, Any]) -> str:
+    corpo = {chave: valor for chave, valor in evento.items() if chave != "ts"}
+    return json.dumps(corpo, sort_keys=True, ensure_ascii=False)
+
+
+def compare_events(original: list[dict[str, Any]], replay: list[dict[str, Any]]) -> list[str]:
+    """Returns a human-readable divergence per mismatched event (timestamps ignored)."""
+    divergencias: list[str] = []
+    for indice in range(max(len(original), len(replay))):
+        esquerda = original[indice] if indice < len(original) else None
+        direita = replay[indice] if indice < len(replay) else None
+        if esquerda is None:
+            divergencias.append(
+                f"#{indice + 1}: extra event in replay: {_assinatura(direita or {})}"
+            )
+        elif direita is None:
+            divergencias.append(f"#{indice + 1}: missing event in replay: {_assinatura(esquerda)}")
+        elif _assinatura(esquerda) != _assinatura(direita):
+            divergencias.append(
+                f"#{indice + 1}: expected {_assinatura(esquerda)} got {_assinatura(direita)}"
+            )
+    return divergencias
+
+
 @dataclass(slots=True)
 class Trace:
     """Grava os eventos da execução; ``path=None`` guarda só em memória."""
