@@ -87,7 +87,7 @@ prompt = "Write a short summary with a final recommendation."
 | `mcp-mesh validate flow.toml` | Validates the TOML and prints agents and servers. |
 | `mcp-mesh replay run.jsonl` | Re-runs a recorded trace and diffs it against the original. |
 | `mcp-mesh report run.jsonl --price-in 0.27 --price-out 1.10` | Tokens and cost per agent. |
-| `mcp-mesh --versao` | Prints the installed version. |
+| `mcp-mesh --version` | Prints the installed version. |
 
 Exit codes: `0` success, `1` replay divergence, `2` configuration or runtime error.
 

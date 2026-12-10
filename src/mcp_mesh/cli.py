@@ -123,7 +123,7 @@ def _construir_parser() -> argparse.ArgumentParser:
         prog="mcp-mesh",
         description="Declarative, deterministic multi-agent orchestration over MCP.",
     )
-    parser.add_argument("--versao", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="comando", required=True)
 
     rodar = sub.add_parser("run", help="Roda um fluxo.")
