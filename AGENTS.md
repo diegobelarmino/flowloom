@@ -34,8 +34,9 @@ src/mcp_mesh/
   openai_compat.py  # OpenAI-compatible adapter (DeepSeek, OpenAI, vLLM)
   agents.py         # Agent, run_sequential, run_supervisor
   flow.py           # TOML loading and validation, Flow.run
-  trace.py          # JSONL trace
-  cli.py            # argparse: run, validate, replay
+  trace.py          # JSONL trace, loading and diffing
+  report.py         # token and cost accounting per agent
+  cli.py            # argparse: run, validate, replay, report
 tests/          # pytest, offline, real values (no mocks)
 examples/       # demo flow, scripted model, example MCP server
 ```

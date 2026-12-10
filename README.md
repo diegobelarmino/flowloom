@@ -86,6 +86,7 @@ prompt = "Write a short summary with a final recommendation."
 | `mcp-mesh run flow.toml --trace run.jsonl` | Writes one JSON event per step. |
 | `mcp-mesh validate flow.toml` | Validates the TOML and prints agents and servers. |
 | `mcp-mesh replay run.jsonl` | Re-runs a recorded trace and diffs it against the original. |
+| `mcp-mesh report run.jsonl --price-in 0.27 --price-out 1.10` | Tokens and cost per agent. |
 | `mcp-mesh --versao` | Prints the installed version. |
 
 Exit codes: `0` success, `1` replay divergence, `2` configuration or runtime error.
@@ -169,13 +170,31 @@ with the recorded one, ignoring timestamps.
 
 Useful after a refactor: if the trace still matches, behaviour did not change.
 
+## Cost and tokens
+
+Every `agent.reply` records the provider `usage`, so a run can be audited:
+
+```bash
+mcp-mesh report run.jsonl --price-in 0.27 --price-out 1.10
+# flow: catalogo-deepseek
+# agent                calls    prompt  completion    tokens        cost
+# pesquisador              2       900          40       940    0.000287
+# relator                  1       300          25       325    0.000108
+# total                    3      1200          65      1265    0.000395
+```
+
+Prices are USD per million tokens (`--price-in` / `--price-out`), so the numbers stay valid
+when the provider changes them. `--json` returns the same data structured.
+
+A trace produced with `ScriptedModel` has no usage: `report` says so instead of inventing zeros.
+
 ## Roadmap
 
 - [ ] HTTP/SSE transport (today: stdio only)
 - [x] OpenAI-compatible model adapter (DeepSeek included)
 - [x] `mcp-mesh replay run.jsonl` — re-run a trace without a model
 - [ ] Parallel fan-out and fan-in
-- [ ] Cost/token accounting per agent
+- [x] Cost/token accounting per agent
 
 ## Contributing
 
