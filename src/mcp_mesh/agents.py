@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .mesh import Mesh, ToolSpec
-from .model import Message, Model
+from .model import Message, Model, reply_to_dict
 from .trace import Trace
 
 
@@ -38,17 +38,11 @@ class Agent:
 
         for passo in range(1, self.max_steps + 1):
             resposta = model.reply(mensagens, specs)
-            trace.event(
-                "agent.reply",
-                agent=self.name,
-                step=passo,
-                text=resposta.text,
-                tool_calls=[chamada.name for chamada in resposta.tool_calls],
-            )
+            trace.event("agent.reply", agent=self.name, step=passo, **reply_to_dict(resposta))
             if not resposta.tool_calls:
                 trace.event("agent.done", agent=self.name, output=resposta.text)
                 return resposta.text
-            mensagens.append(Message("assistant", resposta.text))
+            mensagens.append(Message("assistant", resposta.text, tool_calls=resposta.tool_calls))
             for chamada in resposta.tool_calls:
                 if chamada.name not in permitidas:
                     raise FlowError(
@@ -63,7 +57,11 @@ class Agent:
                     arguments=dict(chamada.arguments),
                     result=resultado,
                 )
-                mensagens.append(Message("tool", f"{chamada.name} -> {resultado}".strip()))
+                mensagens.append(
+                    Message(
+                        "tool", f"{chamada.name} -> {resultado}".strip(), tool_call_id=chamada.id
+                    )
+                )
         raise FlowError(f"Agent {self.name!r} exceeded max_steps={self.max_steps}.")
 
 

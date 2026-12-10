@@ -1,9 +1,20 @@
 """Declarative, deterministic multi-agent orchestration over MCP."""
 
 from .agents import Agent, FlowError, run_sequential, run_supervisor
-from .flow import Flow, load_flow
+from .flow import Flow, ModelConfig, load_flow
 from .mesh import Mesh, ToolSpec
-from .model import Message, Model, Reply, ScriptedModel, ToolCall
+from .model import (
+    Message,
+    Model,
+    ModelError,
+    Reply,
+    ScriptedModel,
+    ToolCall,
+    Usage,
+    reply_from_dict,
+    reply_to_dict,
+)
+from .openai_compat import OpenAICompatModel
 from .trace import Trace
 from .transport import MCPError, StdioSession
 
@@ -17,13 +28,19 @@ __all__ = [
     "Mesh",
     "Message",
     "Model",
+    "ModelConfig",
+    "ModelError",
+    "OpenAICompatModel",
     "Reply",
     "ScriptedModel",
     "StdioSession",
     "ToolCall",
     "ToolSpec",
     "Trace",
+    "Usage",
     "load_flow",
+    "reply_from_dict",
+    "reply_to_dict",
     "run_sequential",
     "run_supervisor",
     "__version__",

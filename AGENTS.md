@@ -28,13 +28,14 @@ python -m mcp_mesh run examples/flow.toml --task "preciso de 500 parafusos M6"
 
 ```text
 src/mcp_mesh/
-  transport.py  # StdioSession: JSON-RPC 2.0 over stdio
-  mesh.py       # Mesh, ToolSpec: several servers, namespaced tools
-  model.py      # Message, ToolCall, Reply, Model, ScriptedModel
-  agents.py     # Agent, run_sequential, run_supervisor
-  flow.py       # TOML loading and validation, Flow.run
-  trace.py      # JSONL trace
-  cli.py        # argparse: run, validate
+  transport.py      # StdioSession: JSON-RPC 2.0 over stdio
+  mesh.py           # Mesh, ToolSpec: several servers, namespaced tools
+  model.py          # Message, ToolCall, Reply, Usage, Model, ScriptedModel
+  openai_compat.py  # OpenAI-compatible adapter (DeepSeek, OpenAI, vLLM)
+  agents.py         # Agent, run_sequential, run_supervisor
+  flow.py           # TOML loading and validation, Flow.run
+  trace.py          # JSONL trace
+  cli.py            # argparse: run, validate
 tests/          # pytest, offline, real values (no mocks)
 examples/       # demo flow, scripted model, example MCP server
 ```
