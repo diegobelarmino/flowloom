@@ -1,0 +1,133 @@
+# mcp-mesh
+
+**Declarative, deterministic multi-agent orchestration over MCP.**
+
+Describe a team of agents in TOML, wire them to MCP servers, and run it. Same input, same
+trace, same output — every time. No framework lock-in, no hidden state, no network in the
+test suite.
+
+```bash
+mcp-mesh run examples/flow.toml --task "I need 500 M6 bolts"
+# Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
+```
+
+## Why another agent framework?
+
+LangGraph, CrewAI, AutoGen and friends are powerful and heavy: your topology lives in Python,
+your tests need a model, and reproducing a run means re-running the model.
+
+`mcp-mesh` takes the opposite bet:
+
+| | mcp-mesh | imperative frameworks |
+| --- | --- | --- |
+| Topology | TOML file | Python code |
+| Runtime deps | none (stdlib only) | several |
+| Tests | scripted model + stub MCP server, offline | mocks or real API calls |
+| Run inspection | JSONL trace, one event per step | logs you assemble yourself |
+
+It is not a replacement for those frameworks. It is the small, auditable option when the
+topology is known and you want it in version control, reviewable in a PR.
+
+## Install
+
+```bash
+pip install mcp-mesh
+```
+
+Python 3.11+. No runtime dependencies.
+
+## Quick start
+
+```bash
+git clone https://github.com/diegobelarmino/mcp-mesh
+cd mcp-mesh
+pip install -e ".[dev]"
+mcp-mesh validate examples/flow.toml
+mcp-mesh run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
+```
+
+## The flow file
+
+```toml
+[flow]
+name = "catalogo-sequencial"
+type = "sequential"           # or "supervisor"
+script = "script.json"        # scripted model (deterministic)
+
+[servers.catalogo]
+command = ["python", "examples/servers/catalogo.py"]
+
+[[agents]]
+name = "pesquisador"
+prompt = """
+You query the parts catalog.
+Use catalogo.buscar when you need data and answer in Portuguese.
+"""
+tools = ["catalogo.buscar"]
+max_steps = 3
+
+[[agents]]
+name = "relator"
+prompt = "Write a short summary with a final recommendation."
+```
+
+- `[servers.<name>]` — an MCP server started over stdio. Tools are namespaced
+  `server.tool`, so two servers can expose `search` without colliding.
+- `[[agents]]` — `name`, `prompt`, `tools` (allowlist, supports `server.*`), `max_steps`.
+- `[flow].type` — `sequential` (each agent gets the previous output) or `supervisor`
+  (a model routes work with `next=<agent>` until it answers `done=<output>`).
+
+## CLI
+
+| Command | What it does |
+| --- | --- |
+| `mcp-mesh run flow.toml --task "..."` | Runs the flow. `--input file` reads the task from a file. |
+| `mcp-mesh run flow.toml --script replies.json` | Overrides the scripted model from the flow. |
+| `mcp-mesh run flow.toml --trace run.jsonl` | Writes one JSON event per step. |
+| `mcp-mesh validate flow.toml` | Validates the TOML and prints agents and servers. |
+| `mcp-mesh --versao` | Prints the installed version. |
+
+Exit codes: `0` success, `2` configuration or runtime error.
+
+## Determinism
+
+The 0.1 model is `ScriptedModel`: a JSON list of replies, consumed in order.
+
+```json
+[
+  { "text": "Let me check the catalog.",
+    "tool_calls": [{ "name": "catalogo.buscar", "arguments": { "termo": "parafuso" } }] },
+  { "text": "Found parafuso-m6 with 1200 units." }
+]
+```
+
+That is what makes the tests offline: `tests/stub_server.py` is a real stdio MCP server, and
+`ScriptedModel` replaces the LLM. Same trace, same output, on any machine.
+
+## Trace
+
+```json
+{"ts": 1796941755.923, "event": "flow.start", "flow": "catalogo-sequencial", "kind": "sequential"}
+{"ts": 1796941755.924, "event": "agent.reply", "agent": "pesquisador", "step": 1, "tool_calls": ["catalogo.buscar"]}
+{"ts": 1796941755.924, "event": "tool.result", "tool": "catalogo.buscar", "result": "parafuso-m6: ..."}
+```
+
+Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
+`supervisor.decision`, `supervisor.agent_result`, `flow.done`.
+
+## Roadmap
+
+- [ ] HTTP/SSE transport (today: stdio only)
+- [ ] OpenAI-compatible model adapter
+- [ ] `mcp-mesh replay run.jsonl` — re-run a trace without a model
+- [ ] Parallel fan-out and fan-in
+- [ ] Cost/token accounting per agent
+
+## Contributing
+
+Issues and PRs are welcome. Run `pytest` and `ruff check .` before opening a PR; a change in
+behaviour needs a test.
+
+## License
+
+MIT © Diego Belarmino

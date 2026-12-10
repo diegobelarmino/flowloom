@@ -1,0 +1,14 @@
+[
+  {
+    "text": "Vou consultar o catálogo.",
+    "tool_calls": [
+      { "name": "catalogo.buscar", "arguments": { "termo": "parafuso" } }
+    ]
+  },
+  {
+    "text": "Encontrei parafuso-m6 (1200 un.) e parafuso-m8 (340 un.). Há estoque suficiente para 500 unidades do M6."
+  },
+  {
+    "text": "Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga."
+  }
+]

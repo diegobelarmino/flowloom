@@ -1,0 +1,88 @@
+"""Linha de comando: ``run`` e ``validate``."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from . import __version__
+from .agents import FlowError
+from .flow import load_flow
+from .model import ScriptedModel
+from .trace import Trace
+from .transport import MCPError
+
+
+def _comando_run(args: argparse.Namespace) -> int:
+    fluxo = load_flow(args.flow)
+    roteiro = args.script or fluxo.script
+    if not roteiro:
+        raise ValueError(
+            "This MVP only ships the scripted model: pass --script or set [flow].script."
+        )
+    modelo = ScriptedModel.from_json(roteiro)
+    tarefa = args.task or ""
+    if args.input:
+        tarefa = Path(args.input).read_text(encoding="utf-8-sig").strip()
+    if not tarefa:
+        raise ValueError("Provide --task or --input.")
+
+    with Trace(Path(args.trace) if args.trace else None) as trace:
+        saida = fluxo.run(tarefa, modelo, trace)
+        if args.trace:
+            print(f"trace: {Path(args.trace)}", file=sys.stderr)
+    print(saida)
+    return 0
+
+
+def _comando_validate(args: argparse.Namespace) -> int:
+    fluxo = load_flow(args.flow)
+    print(f"flow: {fluxo.name} ({fluxo.kind})")
+    print(f"servers ({len(fluxo.servers)}): {', '.join(fluxo.servers) or '-'}")
+    for agente in fluxo.agents:
+        ferramentas = ", ".join(agente.tools) or "-"
+        print(f"  agent {agente.name}: tools={ferramentas} max_steps={agente.max_steps}")
+    if fluxo.script:
+        print(f"script: {fluxo.script}")
+    return 0
+
+
+def _construir_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="mcp-mesh",
+        description="Declarative, deterministic multi-agent orchestration over MCP.",
+    )
+    parser.add_argument("--versao", action="version", version=f"%(prog)s {__version__}")
+    sub = parser.add_subparsers(dest="comando", required=True)
+
+    rodar = sub.add_parser("run", help="Roda um fluxo.")
+    rodar.add_argument("flow", help="Path to the flow TOML.")
+    rodar.add_argument("--task", help="Task text for the flow.")
+    rodar.add_argument("--input", help="Read the task from a file instead.")
+    rodar.add_argument("--script", help="Scripted model JSON (deterministic).")
+    rodar.add_argument("--trace", help="Write a JSONL trace to this path.")
+    rodar.set_defaults(func=_comando_run)
+
+    validar = sub.add_parser("validate", help="Valida o fluxo sem executar.")
+    validar.add_argument("flow", help="Path to the flow TOML.")
+    validar.set_defaults(func=_comando_validate)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _construir_parser()
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as saida:
+        return int(saida.code or 0)
+    try:
+        return int(args.func(args))
+    except (ValueError, OSError, MCPError, FlowError) as erro:
+        print(f"erro: {erro}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

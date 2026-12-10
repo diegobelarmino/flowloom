@@ -1,0 +1,27 @@
+# Fluxo de exemplo: dois agentes em sequência sobre um servidor MCP local.
+#
+#   mcp-mesh run examples/flow.toml --task "preciso de 500 parafusos M6"
+#
+# O modelo é roteirizado (examples/script.json) para a demonstração ser
+# determinística e rodar sem rede.
+
+[flow]
+name = "catalogo-sequencial"
+type = "sequential"
+script = "script.json"
+
+[servers.catalogo]
+command = ["python", "examples/servers/catalogo.py"]
+
+[[agents]]
+name = "pesquisador"
+prompt = """Você consulta o catálogo de peças.
+Use a ferramenta catalogo.buscar quando precisar de dados e responda em português,
+com os SKUs e o estoque encontrados."""
+tools = ["catalogo.buscar"]
+max_steps = 3
+
+[[agents]]
+name = "relator"
+prompt = """Você recebe o resultado de uma pesquisa de catálogo e escreve um
+resumo curto em português, com uma recomendação final."""
