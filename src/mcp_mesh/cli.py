@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -12,6 +13,7 @@ from .agents import FlowError
 from .flow import Flow, load_flow
 from .model import Model, ModelError, ReplayModel, ScriptedModel
 from .openai_compat import OpenAICompatModel
+from .report import build_report
 from .trace import Trace, compare_events, load_events
 from .transport import MCPError
 
@@ -80,6 +82,30 @@ def _comando_replay(args: argparse.Namespace) -> int:
     return 0
 
 
+def _comando_report(args: argparse.Namespace) -> int:
+    eventos = load_events(args.trace)
+    relatorio = build_report(eventos, price_input=args.price_in, price_output=args.price_out)
+    if args.json:
+        print(json.dumps(relatorio.as_dict(), ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"flow: {relatorio.flow}")
+    print(f"{'agent':<20}{'calls':>6}{'prompt':>10}{'completion':>12}{'tokens':>10}{'cost':>12}")
+    linhas = list(relatorio.agents.values())
+    for usage in linhas:
+        print(
+            f"{usage.agent:<20}{usage.calls:>6}{usage.prompt_tokens:>10}"
+            f"{usage.completion_tokens:>12}{usage.total_tokens:>10}{usage.cost:>12.6f}"
+        )
+    print(
+        f"{'total':<20}{relatorio.calls:>6}{relatorio.prompt_tokens:>10}"
+        f"{relatorio.completion_tokens:>12}{relatorio.total_tokens:>10}{relatorio.cost:>12.6f}"
+    )
+    if not relatorio.calls:
+        print("no usage recorded: use a real model (traces from ScriptedModel have no usage).")
+    return 0
+
+
 def _comando_validate(args: argparse.Namespace) -> int:
     fluxo = load_flow(args.flow)
     print(f"flow: {fluxo.name} ({fluxo.kind})")
@@ -121,6 +147,26 @@ def _construir_parser() -> argparse.ArgumentParser:
     replay.add_argument("--task", help="Task text (defaults to the trace's task).")
     replay.add_argument("--trace-out", help="Write the new trace to this path.")
     replay.set_defaults(func=_comando_replay)
+
+    relatorio = sub.add_parser(
+        "report",
+        help="Token and cost accounting for a recorded trace.",
+    )
+    relatorio.add_argument("trace", help="JSONL trace produced by 'run --trace'.")
+    relatorio.add_argument(
+        "--price-in",
+        type=float,
+        default=0.0,
+        help="Input price in USD per million tokens (default: 0).",
+    )
+    relatorio.add_argument(
+        "--price-out",
+        type=float,
+        default=0.0,
+        help="Output price in USD per million tokens (default: 0).",
+    )
+    relatorio.add_argument("--json", action="store_true", help="JSON output.")
+    relatorio.set_defaults(func=_comando_report)
     return parser
 
 

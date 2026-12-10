@@ -16,6 +16,7 @@ from .model import (
     reply_to_dict,
 )
 from .openai_compat import OpenAICompatModel
+from .report import AgentUsage, Report, build_report
 from .trace import Trace, compare_events, load_events
 from .transport import MCPError, StdioSession
 
@@ -23,6 +24,7 @@ __version__ = "0.1.0"
 
 __all__ = [
     "Agent",
+    "AgentUsage",
     "Flow",
     "FlowError",
     "MCPError",
@@ -34,12 +36,14 @@ __all__ = [
     "OpenAICompatModel",
     "Reply",
     "ReplayModel",
+    "Report",
     "ScriptedModel",
     "StdioSession",
     "ToolCall",
     "ToolSpec",
     "Trace",
     "Usage",
+    "build_report",
     "compare_events",
     "load_events",
     "load_flow",
