@@ -180,5 +180,5 @@ prompt = "x"
         assert "--task" in capsys.readouterr().err
 
     def test_versao(self, capsys):
-        assert main(["--versao"]) == 0
+        assert main(["--version"]) == 0
         assert "mcp-mesh 0.1.0" in capsys.readouterr().out
