@@ -12,9 +12,22 @@ from typing import Any
 from .agents import Agent, FlowError, run_sequential, run_supervisor
 from .mesh import Mesh
 from .model import Model
+from .openai_compat import BASE_URL_DEEPSEEK, MODEL_DEEPSEEK
 from .trace import Trace
 
 TIPOS = ("sequential", "supervisor")
+TIPOS_MODELO = ("scripted", "openai-compatible")
+
+
+@dataclass(frozen=True, slots=True)
+class ModelConfig:
+    """Model settings declared in ``[model]``."""
+
+    kind: str = "scripted"
+    model: str = MODEL_DEEPSEEK
+    base_url: str = BASE_URL_DEEPSEEK
+    api_key_env: str = "DEEPSEEK_API_KEY"
+    temperature: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +41,8 @@ class Flow:
     supervisor_prompt: str = ""
     max_rounds: int = 8
     script: str | None = None
+    model: ModelConfig = ModelConfig()
+    source: str | None = None
 
     def agent(self, nome: str) -> Agent:
         for agente in self.agents:
@@ -37,7 +52,7 @@ class Flow:
 
     def run(self, task: str, model: Model, trace: Trace) -> str:
         with Mesh(self.servers) as mesh:
-            trace.event("flow.start", flow=self.name, kind=self.kind, task=task)
+            trace.event("flow.start", flow=self.name, kind=self.kind, task=task, source=self.source)
             if self.kind == "supervisor":
                 saida = run_supervisor(
                     self.agents,
@@ -152,4 +167,26 @@ def load_flow(caminho: str | Path) -> Flow:
         supervisor_prompt=supervisor_prompt,
         max_rounds=_inteiro(config, "max_rounds", 8),
         script=script,
+        model=_modelo(dados.get("model")),
+        source=str(arquivo),
+    )
+
+
+def _modelo(dados: Any) -> ModelConfig:
+    if dados is None:
+        return ModelConfig()
+    if not isinstance(dados, Mapping):
+        raise ValueError("'model' must be a table.")
+    tipo = str(dados.get("type") or "scripted").strip().casefold()
+    if tipo not in TIPOS_MODELO:
+        raise ValueError(f"[model].type must be one of: {', '.join(TIPOS_MODELO)}.")
+    temperatura = dados.get("temperature", 0.0)
+    if isinstance(temperatura, bool) or not isinstance(temperatura, (int, float)):
+        raise ValueError("[model].temperature must be a number.")
+    return ModelConfig(
+        kind=tipo,
+        model=str(dados.get("model") or MODEL_DEEPSEEK),
+        base_url=str(dados.get("base_url") or BASE_URL_DEEPSEEK).rstrip("/"),
+        api_key_env=str(dados.get("api_key_env") or "DEEPSEEK_API_KEY"),
+        temperature=float(temperatura),
     )

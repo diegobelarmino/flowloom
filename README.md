@@ -89,6 +89,38 @@ prompt = "Write a short summary with a final recommendation."
 
 Exit codes: `0` success, `2` configuration or runtime error.
 
+## Models
+
+| `[model].type` | What it does | Needs |
+| --- | --- | --- |
+| `scripted` (default) | replays a JSON list of replies | nothing |
+| `openai-compatible` | calls `POST {base_url}/chat/completions` with tools | an API key in the env |
+
+### DeepSeek
+
+DeepSeek speaks the OpenAI protocol, so it is a first-class target:
+
+```bash
+export DEEPSEEK_API_KEY=sk-...
+mcp-mesh run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
+```
+
+```toml
+[model]
+type = "openai-compatible"
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"
+api_key_env = "DEEPSEEK_API_KEY"
+temperature = 0.0
+```
+
+`deepseek-chat` and `deepseek-reasoner` both work. Any other OpenAI-compatible
+gateway (OpenAI, Together, vLLM, Ollama) uses the same table, just with a different
+`base_url`, `model` and `api_key_env`.
+
+Tool names are namespaced (`catalogo.buscar`) but the API rejects dots in function
+names, so the adapter sends `catalogo__buscar` and maps the answer back.
+
 ## Determinism
 
 The 0.1 model is `ScriptedModel`: a JSON list of replies, consumed in order.
@@ -107,9 +139,9 @@ That is what makes the tests offline: `tests/stub_server.py` is a real stdio MCP
 ## Trace
 
 ```json
-{"ts": 1796941755.923, "event": "flow.start", "flow": "catalogo-sequencial", "kind": "sequential"}
-{"ts": 1796941755.924, "event": "agent.reply", "agent": "pesquisador", "step": 1, "tool_calls": ["catalogo.buscar"]}
-{"ts": 1796941755.924, "event": "tool.result", "tool": "catalogo.buscar", "result": "parafuso-m6: ..."}
+{"ts": 1796941755.923, "event": "flow.start", "flow": "catalogo-sequencial", "kind": "sequential", "source": "examples/flow.toml"}
+{"ts": 1796941755.924, "event": "agent.reply", "agent": "pesquisador", "step": 1, "text": "", "tool_calls": [{"name": "catalogo.buscar", "arguments": {"termo": "parafuso"}, "id": ""}], "usage": {"prompt_tokens": 412, "completion_tokens": 18, "total_tokens": 430}}
+{"ts": 1796941755.924, "event": "tool.result", "agent": "pesquisador", "tool": "catalogo.buscar", "result": "parafuso-m6: ..."}
 ```
 
 Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
@@ -118,7 +150,7 @@ Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
 ## Roadmap
 
 - [ ] HTTP/SSE transport (today: stdio only)
-- [ ] OpenAI-compatible model adapter
+- [x] OpenAI-compatible model adapter (DeepSeek included)
 - [ ] `mcp-mesh replay run.jsonl` — re-run a trace without a model
 - [ ] Parallel fan-out and fan-in
 - [ ] Cost/token accounting per agent

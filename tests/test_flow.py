@@ -171,7 +171,7 @@ prompt = "x"
 """,
         )
         assert main(["run", str(caminho), "--task", "x"]) == 2
-        assert "scripted model" in capsys.readouterr().err
+        assert "No model configured" in capsys.readouterr().err
 
     def test_run_sem_tarefa(self, tmp_path, capsys):
         caminho = fluxo_sequencial(tmp_path)

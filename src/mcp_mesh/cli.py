@@ -9,20 +9,34 @@ from pathlib import Path
 
 from . import __version__
 from .agents import FlowError
-from .flow import load_flow
-from .model import ScriptedModel
+from .flow import Flow, load_flow
+from .model import Model, ModelError, ScriptedModel
+from .openai_compat import OpenAICompatModel
 from .trace import Trace
 from .transport import MCPError
 
 
+def _construir_modelo(args: argparse.Namespace, fluxo: Flow) -> Model:
+    if args.script:
+        return ScriptedModel.from_json(args.script)
+    if fluxo.model.kind == "openai-compatible":
+        return OpenAICompatModel(
+            model=fluxo.model.model,
+            base_url=fluxo.model.base_url,
+            api_key_env=fluxo.model.api_key_env,
+            temperature=fluxo.model.temperature,
+        )
+    if fluxo.script:
+        return ScriptedModel.from_json(fluxo.script)
+    raise ValueError(
+        "No model configured: pass --script, set [flow].script, "
+        'or set [model].type = "openai-compatible".'
+    )
+
+
 def _comando_run(args: argparse.Namespace) -> int:
     fluxo = load_flow(args.flow)
-    roteiro = args.script or fluxo.script
-    if not roteiro:
-        raise ValueError(
-            "This MVP only ships the scripted model: pass --script or set [flow].script."
-        )
-    modelo = ScriptedModel.from_json(roteiro)
+    modelo = _construir_modelo(args, fluxo)
     tarefa = args.task or ""
     if args.input:
         tarefa = Path(args.input).read_text(encoding="utf-8-sig").strip()
@@ -79,7 +93,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return int(saida.code or 0)
     try:
         return int(args.func(args))
-    except (ValueError, OSError, MCPError, FlowError) as erro:
+    except (ValueError, OSError, MCPError, FlowError, ModelError) as erro:
         print(f"erro: {erro}", file=sys.stderr)
         return 2
 
