@@ -10,9 +10,9 @@ from pathlib import Path
 from . import __version__
 from .agents import FlowError
 from .flow import Flow, load_flow
-from .model import Model, ModelError, ScriptedModel
+from .model import Model, ModelError, ReplayModel, ScriptedModel
 from .openai_compat import OpenAICompatModel
-from .trace import Trace
+from .trace import Trace, compare_events, load_events
 from .transport import MCPError
 
 
@@ -51,6 +51,35 @@ def _comando_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _comando_replay(args: argparse.Namespace) -> int:
+    eventos = load_events(args.trace)
+    inicio = next((evento for evento in eventos if evento.get("event") == "flow.start"), None)
+    if inicio is None:
+        raise ValueError(f"{Path(args.trace).name}: no flow.start event.")
+    origem = args.flow or inicio.get("source")
+    if not origem:
+        raise ValueError("trace has no flow source; pass --flow flow.toml.")
+    fluxo = load_flow(origem)
+    tarefa = args.task or str(inicio.get("task") or "")
+    if not tarefa:
+        raise ValueError("trace has no task; pass --task.")
+
+    modelo = ReplayModel.from_events(eventos)
+    with Trace(Path(args.trace_out) if args.trace_out else None) as trace:
+        saida = fluxo.run(tarefa, modelo, trace)
+
+    divergencias = compare_events(eventos, trace.events)
+    print(f"replay: {len(eventos)} event(s) recorded, {len(trace.events)} produced")
+    print(f"output: {saida}")
+    if divergencias:
+        print(f"divergences ({len(divergencias)}):")
+        for divergencia in divergencias[:10]:
+            print(f"  {divergencia}")
+        return 1
+    print("trace identical")
+    return 0
+
+
 def _comando_validate(args: argparse.Namespace) -> int:
     fluxo = load_flow(args.flow)
     print(f"flow: {fluxo.name} ({fluxo.kind})")
@@ -82,6 +111,16 @@ def _construir_parser() -> argparse.ArgumentParser:
     validar = sub.add_parser("validate", help="Valida o fluxo sem executar.")
     validar.add_argument("flow", help="Path to the flow TOML.")
     validar.set_defaults(func=_comando_validate)
+
+    replay = sub.add_parser(
+        "replay",
+        help="Re-run a trace deterministically and diff it against the original.",
+    )
+    replay.add_argument("trace", help="JSONL trace produced by 'run --trace'.")
+    replay.add_argument("--flow", help="Flow TOML (defaults to the trace's source).")
+    replay.add_argument("--task", help="Task text (defaults to the trace's task).")
+    replay.add_argument("--trace-out", help="Write the new trace to this path.")
+    replay.set_defaults(func=_comando_replay)
     return parser
 
 

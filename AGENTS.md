@@ -35,7 +35,7 @@ src/mcp_mesh/
   agents.py         # Agent, run_sequential, run_supervisor
   flow.py           # TOML loading and validation, Flow.run
   trace.py          # JSONL trace
-  cli.py            # argparse: run, validate
+  cli.py            # argparse: run, validate, replay
 tests/          # pytest, offline, real values (no mocks)
 examples/       # demo flow, scripted model, example MCP server
 ```
