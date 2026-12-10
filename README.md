@@ -116,9 +116,9 @@ api_key_env = "DEEPSEEK_API_KEY"
 temperature = 0.0
 ```
 
-`deepseek-chat` and `deepseek-reasoner` both work. Any other OpenAI-compatible
-gateway (OpenAI, Together, vLLM, Ollama) uses the same table, just with a different
-`base_url`, `model` and `api_key_env`.
+`deepseek-chat` is the model used in the examples because it supports tool calling. Any
+other OpenAI-compatible gateway (OpenAI, Together, vLLM, Ollama) uses the same table,
+just with a different `base_url`, `model` and `api_key_env`.
 
 Tool names are namespaced (`catalogo.buscar`) but the API rejects dots in function
 names, so the adapter sends `catalogo__buscar` and maps the answer back.
