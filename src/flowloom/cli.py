@@ -101,7 +101,7 @@ def _comando_report(args: argparse.Namespace) -> int:
         f"{'total':<20}{relatorio.calls:>6}{relatorio.prompt_tokens:>10}"
         f"{relatorio.completion_tokens:>12}{relatorio.total_tokens:>10}{relatorio.cost:>12.6f}"
     )
-    if not relatorio.calls:
+    if not relatorio.total_tokens:
         print("no usage recorded: use a real model (traces from ScriptedModel have no usage).")
     return 0
 
