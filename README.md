@@ -6,9 +6,23 @@ Describe a team of agents in TOML, wire them to MCP servers, and run it. Same in
 trace, same output — every time. No framework lock-in, no hidden state, no network in the
 test suite.
 
+## Try it in 30 seconds
+
+No API key, no network: the scripted model ships a recorded run.
+
 ```bash
-flowloom run examples/flow.toml --task "I need 500 M6 bolts"
-# Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
+git clone https://github.com/diegobelarmino/flowloom && cd flowloom
+pip install -e .
+flowloom run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
+flowloom replay run.jsonl   # trace identical
+flowloom report run.jsonl   # tokens and cost per agent
+```
+
+Real model (DeepSeek) is one table away:
+
+```bash
+export DEEPSEEK_API_KEY=sk-...
+flowloom run examples/flow-deepseek.toml --task "I need 500 M6 bolts"
 ```
 
 ## Why another agent framework?
