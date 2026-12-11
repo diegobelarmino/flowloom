@@ -93,6 +93,12 @@ class TestComandoReport:
         assert main(["report", str(trace)]) == 0
         assert "no usage recorded" in capsys.readouterr().out
 
+    def test_trace_com_chamadas_e_sem_tokens_avisa(self, tmp_path, capsys):
+        trace = tmp_path / "run.jsonl"
+        trace.write_text(json.dumps(evento("a", 0, 0)) + "\n", encoding="utf-8")
+        assert main(["report", str(trace)]) == 0
+        assert "no usage recorded" in capsys.readouterr().out
+
     def test_trace_inexistente(self, tmp_path, capsys):
         assert main(["report", str(tmp_path / "nao.jsonl")]) == 2
         assert "erro" in capsys.readouterr().err
