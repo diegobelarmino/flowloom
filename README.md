@@ -30,6 +30,35 @@ export DEEPSEEK_API_KEY=sk-...
 flowloom run examples/flow-deepseek.toml --task "I need 500 M6 bolts"
 ```
 
+## Demo
+
+```
+$ flowloom run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
+Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
+
+$ flowloom replay run.jsonl
+replay: 10 event(s) recorded, 10 produced
+output: Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
+trace identical
+
+$ flowloom report run.jsonl
+flow: catalogo-sequencial
+agent                calls    prompt  completion    tokens        cost
+pesquisador              2         0           0         0    0.000000
+relator                  1         0           0         0    0.000000
+total                    3         0           0         0    0.000000
+no usage recorded: use a real model (traces from ScriptedModel have no usage).
+```
+
+With `[model] type = "openai-compatible"` the same trace fills the token and cost columns.
+
+```text
+flow.toml ──▶ Flow (sequential | supervisor)
+                 └─▶ Agent ──▶ model (scripted | OpenAI-compatible)
+                          └──▶ tool call ──▶ MCP server (stdio)
+                 └─▶ trace.jsonl ──▶ replay (diff) | report (tokens, cost)
+```
+
 ## Why another agent framework?
 
 LangGraph, CrewAI, AutoGen and friends are powerful and heavy: your topology lives in Python,
