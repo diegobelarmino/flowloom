@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from mcp_mesh.transport import MCPError, StdioSession
+from flowloom.transport import MCPError, StdioSession
 
 STUB = str(Path(__file__).with_name("stub_server.py"))
 

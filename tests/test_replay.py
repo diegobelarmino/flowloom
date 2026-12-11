@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from mcp_mesh.cli import main
-from mcp_mesh.model import ReplayModel, Reply, ToolCall
-from mcp_mesh.trace import compare_events, load_events
+from flowloom.cli import main
+from flowloom.model import ReplayModel, Reply, ToolCall
+from flowloom.trace import compare_events, load_events
 
 STUB = str(Path(__file__).with_name("stub_server.py")).replace("\\", "/")
 PYTHON = sys.executable.replace("\\", "/")

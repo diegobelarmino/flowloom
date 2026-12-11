@@ -107,7 +107,7 @@ class OpenAICompatModel:
             headers={
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
-                "User-Agent": "mcp-mesh",
+                "User-Agent": "flowloom",
             },
         )
         try:

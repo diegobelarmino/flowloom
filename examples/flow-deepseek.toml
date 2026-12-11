@@ -1,7 +1,7 @@
 # Same flow, but with a real model instead of a script.
 #
 #   export DEEPSEEK_API_KEY=sk-...
-#   mcp-mesh run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
+#   flowloom run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
 #
 # Any OpenAI-compatible endpoint works: change base_url and model.
 
