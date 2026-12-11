@@ -1,5 +1,10 @@
 # flowloom
 
+[![PyPI](https://img.shields.io/pypi/v/flowloom)](https://pypi.org/project/flowloom/)
+[![Python](https://img.shields.io/pypi/pyversions/flowloom)](https://pypi.org/project/flowloom/)
+[![CI](https://github.com/diegobelarmino/flowloom/actions/workflows/ci.yml/badge.svg)](https://github.com/diegobelarmino/flowloom/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Declarative, deterministic multi-agent orchestration over MCP.**
 
 Describe a team of agents in TOML, wire them to MCP servers, and run it. Same input, same
