@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from mcp_mesh.cli import main
-from mcp_mesh.flow import load_flow
+from flowloom.cli import main
+from flowloom.flow import load_flow
 
 STUB = str(Path(__file__).with_name("stub_server.py"))
 
@@ -181,4 +181,4 @@ prompt = "x"
 
     def test_versao(self, capsys):
         assert main(["--version"]) == 0
-        assert "mcp-mesh 0.1.0" in capsys.readouterr().out
+        assert "flowloom 0.1.0" in capsys.readouterr().out

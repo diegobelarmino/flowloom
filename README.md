@@ -1,4 +1,4 @@
-# mcp-mesh
+# flowloom
 
 **Declarative, deterministic multi-agent orchestration over MCP.**
 
@@ -7,7 +7,7 @@ trace, same output — every time. No framework lock-in, no hidden state, no net
 test suite.
 
 ```bash
-mcp-mesh run examples/flow.toml --task "I need 500 M6 bolts"
+flowloom run examples/flow.toml --task "I need 500 M6 bolts"
 # Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
 ```
 
@@ -16,9 +16,9 @@ mcp-mesh run examples/flow.toml --task "I need 500 M6 bolts"
 LangGraph, CrewAI, AutoGen and friends are powerful and heavy: your topology lives in Python,
 your tests need a model, and reproducing a run means re-running the model.
 
-`mcp-mesh` takes the opposite bet:
+`flowloom` takes the opposite bet:
 
-| | mcp-mesh | imperative frameworks |
+| | flowloom | imperative frameworks |
 | --- | --- | --- |
 | Topology | TOML file | Python code |
 | Runtime deps | none (stdlib only) | several |
@@ -31,7 +31,7 @@ topology is known and you want it in version control, reviewable in a PR.
 ## Install
 
 ```bash
-pip install mcp-mesh
+pip install flowloom
 ```
 
 Python 3.11+. No runtime dependencies.
@@ -39,11 +39,11 @@ Python 3.11+. No runtime dependencies.
 ## Quick start
 
 ```bash
-git clone https://github.com/diegobelarmino/mcp-mesh
-cd mcp-mesh
+git clone https://github.com/diegobelarmino/flowloom
+cd flowloom
 pip install -e ".[dev]"
-mcp-mesh validate examples/flow.toml
-mcp-mesh run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
+flowloom validate examples/flow.toml
+flowloom run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
 ```
 
 ## The flow file
@@ -81,13 +81,13 @@ prompt = "Write a short summary with a final recommendation."
 
 | Command | What it does |
 | --- | --- |
-| `mcp-mesh run flow.toml --task "..."` | Runs the flow. `--input file` reads the task from a file. |
-| `mcp-mesh run flow.toml --script replies.json` | Overrides the scripted model from the flow. |
-| `mcp-mesh run flow.toml --trace run.jsonl` | Writes one JSON event per step. |
-| `mcp-mesh validate flow.toml` | Validates the TOML and prints agents and servers. |
-| `mcp-mesh replay run.jsonl` | Re-runs a recorded trace and diffs it against the original. |
-| `mcp-mesh report run.jsonl --price-in 0.27 --price-out 1.10` | Tokens and cost per agent. |
-| `mcp-mesh --version` | Prints the installed version. |
+| `flowloom run flow.toml --task "..."` | Runs the flow. `--input file` reads the task from a file. |
+| `flowloom run flow.toml --script replies.json` | Overrides the scripted model from the flow. |
+| `flowloom run flow.toml --trace run.jsonl` | Writes one JSON event per step. |
+| `flowloom validate flow.toml` | Validates the TOML and prints agents and servers. |
+| `flowloom replay run.jsonl` | Re-runs a recorded trace and diffs it against the original. |
+| `flowloom report run.jsonl --price-in 0.27 --price-out 1.10` | Tokens and cost per agent. |
+| `flowloom --version` | Prints the installed version. |
 
 Exit codes: `0` success, `1` replay divergence, `2` configuration or runtime error.
 
@@ -104,7 +104,7 @@ DeepSeek speaks the OpenAI protocol, so it is a first-class target:
 
 ```bash
 export DEEPSEEK_API_KEY=sk-...
-mcp-mesh run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
+flowloom run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
 ```
 
 ```toml
@@ -154,8 +154,8 @@ Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
 Because every reply is in the trace, a run can be reproduced without a model:
 
 ```bash
-mcp-mesh run examples/flow.toml --task "preciso de 500 parafusos M6" --trace run.jsonl
-mcp-mesh replay run.jsonl
+flowloom run examples/flow.toml --task "preciso de 500 parafusos M6" --trace run.jsonl
+flowloom replay run.jsonl
 # replay: 10 event(s) recorded, 10 produced
 # output: Resumo: use parafuso-m6 ...
 # trace identical
@@ -175,7 +175,7 @@ Useful after a refactor: if the trace still matches, behaviour did not change.
 Every `agent.reply` records the provider `usage`, so a run can be audited:
 
 ```bash
-mcp-mesh report run.jsonl --price-in 0.27 --price-out 1.10
+flowloom report run.jsonl --price-in 0.27 --price-out 1.10
 # flow: catalogo-deepseek
 # agent                calls    prompt  completion    tokens        cost
 # pesquisador              2       900          40       940    0.000287
@@ -192,14 +192,15 @@ A trace produced with `ScriptedModel` has no usage: `report` says so instead of 
 
 - [ ] HTTP/SSE transport (today: stdio only)
 - [x] OpenAI-compatible model adapter (DeepSeek included)
-- [x] `mcp-mesh replay run.jsonl` — re-run a trace without a model
+- [x] `flowloom replay run.jsonl` — re-run a trace without a model
 - [ ] Parallel fan-out and fan-in
 - [x] Cost/token accounting per agent
 
 ## Contributing
 
 Issues and PRs are welcome. Run `pytest` and `ruff check .` before opening a PR; a change in
-behaviour needs a test.
+behaviour needs a test. Releases are described in [RELEASING.md](RELEASING.md) — Trusted
+Publishing, no PyPI token.
 
 ## License
 

@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from mcp_mesh.agents import Agent, FlowError, run_sequential, run_supervisor
-from mcp_mesh.mesh import Mesh
-from mcp_mesh.model import Reply, ScriptedModel, ToolCall
-from mcp_mesh.trace import Trace
+from flowloom.agents import Agent, FlowError, run_sequential, run_supervisor
+from flowloom.mesh import Mesh
+from flowloom.model import Reply, ScriptedModel, ToolCall
+from flowloom.trace import Trace
 
 STUB = str(Path(__file__).with_name("stub_server.py"))
 

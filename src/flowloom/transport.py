@@ -54,7 +54,7 @@ class StdioSession:
     ) -> None:
         self.fechar()
 
-    def iniciar(self, cliente: str = "mcp-mesh") -> None:
+    def iniciar(self, cliente: str = "flowloom") -> None:
         """Runs the MCP handshake."""
         resposta = self.request(
             "initialize",

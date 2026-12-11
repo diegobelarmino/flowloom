@@ -4,10 +4,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from mcp_mesh.flow import load_flow
-from mcp_mesh.mesh import ToolSpec
-from mcp_mesh.model import Message, ModelError, ToolCall
-from mcp_mesh.openai_compat import BASE_URL_DEEPSEEK, OpenAICompatModel
+from flowloom.flow import load_flow
+from flowloom.mesh import ToolSpec
+from flowloom.model import Message, ModelError, ToolCall
+from flowloom.openai_compat import BASE_URL_DEEPSEEK, OpenAICompatModel
 
 
 class Handler(BaseHTTPRequestHandler):

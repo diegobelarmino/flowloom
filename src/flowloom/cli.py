@@ -120,7 +120,7 @@ def _comando_validate(args: argparse.Namespace) -> int:
 
 def _construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="mcp-mesh",
+        prog="flowloom",
         description="Declarative, deterministic multi-agent orchestration over MCP.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")

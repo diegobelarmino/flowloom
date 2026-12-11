@@ -40,4 +40,4 @@ jobs:
         run: pytest
 
       - name: Exemplo de ponta a ponta
-        run: python -m mcp_mesh run examples/flow.toml --task "preciso de 500 parafusos M6"
+        run: python -m flowloom run examples/flow.toml --task "preciso de 500 parafusos M6"

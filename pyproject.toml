@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcp-mesh"
-version = "0.1.0"
+name = "flowloom"
+dynamic = ["version"]
 description = "Declarative, deterministic multi-agent orchestration over MCP"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Diego Belarmino" }]
 keywords = ["mcp", "agents", "multi-agent", "orchestration", "llm"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -26,17 +26,20 @@ classifiers = [
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]
-mcp-mesh = "mcp_mesh.cli:main"
+flowloom = "flowloom.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/diegobelarmino/mcp-mesh"
-Issues = "https://github.com/diegobelarmino/mcp-mesh/issues"
+Homepage = "https://github.com/diegobelarmino/flowloom"
+Issues = "https://github.com/diegobelarmino/flowloom/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.dynamic]
+version = { attr = "flowloom.__version__" }
+
 [tool.setuptools.package-data]
-mcp_mesh = ["py.typed"]
+flowloom = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

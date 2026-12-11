@@ -9,7 +9,7 @@ pip install -e ".[dev]"   # install with dev dependencies
 pytest                    # tests
 ruff check .              # lint
 ruff format .             # format
-python -m mcp_mesh run examples/flow.toml --task "preciso de 500 parafusos M6"
+python -m flowloom run examples/flow.toml --task "preciso de 500 parafusos M6"
 ```
 
 ## Rules
@@ -22,12 +22,12 @@ python -m mcp_mesh run examples/flow.toml --task "preciso de 500 parafusos M6"
   mappings.
 - Behaviour changes need a test. Tests live in `tests/test_<module>.py` and must not touch the
   network: use `tests/stub_server.py` (a real stdio MCP server) and `ScriptedModel`.
-- Keep `src/mcp_mesh/__init__.py` `__all__` in sync with the public API.
+- Keep `src/flowloom/__init__.py` `__all__` in sync with the public API.
 
 ## Structure
 
 ```text
-src/mcp_mesh/
+src/flowloom/
   transport.py      # StdioSession: JSON-RPC 2.0 over stdio
   mesh.py           # Mesh, ToolSpec: several servers, namespaced tools
   model.py          # Message, ToolCall, Reply, Usage, Model, ScriptedModel

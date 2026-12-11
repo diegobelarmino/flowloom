@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from mcp_mesh.cli import main
-from mcp_mesh.report import build_report, custo
+from flowloom.cli import main
+from flowloom.report import build_report, custo
 
 
 def evento(agente: str, prompt: int, completion: int, total: int | None = None) -> dict:
