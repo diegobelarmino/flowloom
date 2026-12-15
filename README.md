@@ -247,8 +247,8 @@ A trace produced with `ScriptedModel` has no usage: `report` says so instead of 
 ## Contributing
 
 Issues and PRs are welcome. Run `pytest` and `ruff check .` before opening a PR; a change in
-behaviour needs a test. Releases are described in [RELEASING.md](RELEASING.md) — Trusted
-Publishing, no PyPI token.
+behaviour needs a test. Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+Releases are described in [RELEASING.md](RELEASING.md) — Trusted Publishing, no PyPI token.
 
 ## License
 
