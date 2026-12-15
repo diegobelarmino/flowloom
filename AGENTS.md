@@ -9,7 +9,7 @@ pip install -e ".[dev]"   # install with dev dependencies
 pytest                    # tests
 ruff check .              # lint
 ruff format .             # format
-python -m flowloom run examples/flow.toml --task "preciso de 500 parafusos M6"
+python -m flowloom run examples/flow.toml --task "I need 500 M6 bolts"
 ```
 
 ## Rules

@@ -1,12 +1,12 @@
 # Same flow, but with a real model instead of a script.
 #
 #   export DEEPSEEK_API_KEY=sk-...
-#   flowloom run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
+#   flowloom run examples/flow-deepseek.toml --task "I need 500 M6 bolts"
 #
 # Any OpenAI-compatible endpoint works: change base_url and model.
 
 [flow]
-name = "catalogo-deepseek"
+name = "catalog-deepseek"
 type = "sequential"
 
 [model]
@@ -16,18 +16,17 @@ model = "deepseek-chat"
 api_key_env = "DEEPSEEK_API_KEY"
 temperature = 0.0
 
-[servers.catalogo]
-command = ["python", "examples/servers/catalogo.py"]
+[servers.catalog]
+command = ["python", "examples/servers/catalog.py"]
 
 [[agents]]
-name = "pesquisador"
-prompt = """Você consulta o catálogo de peças.
-Use a ferramenta catalogo.buscar quando precisar de dados e responda em português,
-com os SKUs e o estoque encontrados."""
-tools = ["catalogo.buscar"]
+name = "researcher"
+prompt = """You query the parts catalog.
+Use the catalog.search tool when you need data and answer with the SKUs and stock you found."""
+tools = ["catalog.search"]
 max_steps = 4
 
 [[agents]]
-name = "relator"
-prompt = """Você recebe o resultado de uma pesquisa de catálogo e escreve um
-resumo curto em português, com uma recomendação final."""
+name = "writer"
+prompt = """You receive the result of a catalog search and write a short summary
+with a final recommendation."""

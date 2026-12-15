@@ -1,4 +1,4 @@
-"""Catálogo de exemplo: servidor MCP com duas ferramentas, só com a stdlib."""
+"""Example catalog: an MCP server with two tools, stdlib only."""
 
 from __future__ import annotations
 
@@ -6,25 +6,25 @@ import json
 import sys
 from typing import Any
 
-CATALOGO: dict[str, dict[str, Any]] = {
-    "parafuso-m6": {"nome": "Parafuso M6", "preco": 0.35, "estoque": 1200},
-    "parafuso-m8": {"nome": "Parafuso M8", "preco": 0.55, "estoque": 340},
-    "porca-m6": {"nome": "Porca M6", "preco": 0.20, "estoque": 880},
+CATALOG: dict[str, dict[str, Any]] = {
+    "bolt-m6": {"name": "M6 bolt", "price": 0.35, "stock": 1200},
+    "bolt-m8": {"name": "M8 bolt", "price": 0.55, "stock": 340},
+    "nut-m6": {"name": "M6 nut", "price": 0.20, "stock": 880},
 }
 
 TOOLS: list[dict[str, Any]] = [
     {
-        "name": "buscar",
-        "description": "Busca itens do catálogo por termo.",
+        "name": "search",
+        "description": "Search catalog items by term.",
         "inputSchema": {
             "type": "object",
-            "properties": {"termo": {"type": "string"}},
-            "required": ["termo"],
+            "properties": {"term": {"type": "string"}},
+            "required": ["term"],
         },
     },
     {
-        "name": "estoque",
-        "description": "Informa o estoque de um SKU.",
+        "name": "stock",
+        "description": "Report the stock of a SKU.",
         "inputSchema": {
             "type": "object",
             "properties": {"sku": {"type": "string"}},
@@ -34,20 +34,20 @@ TOOLS: list[dict[str, Any]] = [
 ]
 
 
-def buscar(termo: str) -> str:
-    achados = [
-        f"{sku}: {item['nome']} (R$ {item['preco']:.2f}, {item['estoque']} em estoque)"
-        for sku, item in CATALOGO.items()
-        if termo.casefold() in sku.casefold() or termo.casefold() in item["nome"].casefold()
+def search(term: str) -> str:
+    found = [
+        f"{sku}: {item['name']} (${item['price']:.2f}, {item['stock']} in stock)"
+        for sku, item in CATALOG.items()
+        if term.casefold() in sku.casefold() or term.casefold() in item["name"].casefold()
     ]
-    return "\n".join(achados) if achados else f"nada encontrado para {termo!r}"
+    return "\n".join(found) if found else f"nothing found for {term!r}"
 
 
-def estoque(sku: str) -> str:
-    item = CATALOGO.get(sku)
+def stock(sku: str) -> str:
+    item = CATALOG.get(sku)
     if item is None:
-        return f"SKU {sku!r} não existe"
-    return f"{item['estoque']} unidades de {item['nome']}"
+        return f"SKU {sku!r} does not exist"
+    return f"{item['stock']} units of {item['name']}"
 
 
 def responder(identificador: int, resultado: dict[str, Any]) -> None:
@@ -68,7 +68,7 @@ def principal() -> None:
                 {
                     "protocolVersion": "2025-06-18",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "catalogo", "version": "0.1.0"},
+                    "serverInfo": {"name": "catalog", "version": "0.1.0"},
                 },
             )
         elif metodo == "notifications/initialized":
@@ -79,12 +79,12 @@ def principal() -> None:
             params = mensagem.get("params") or {}
             nome = str(params.get("name"))
             argumentos = params.get("arguments") or {}
-            if nome == "buscar":
-                texto = buscar(str(argumentos.get("termo", "")))
-            elif nome == "estoque":
-                texto = estoque(str(argumentos.get("sku", "")))
+            if nome == "search":
+                texto = search(str(argumentos.get("term", "")))
+            elif nome == "stock":
+                texto = stock(str(argumentos.get("sku", "")))
             else:
-                texto = f"ferramenta desconhecida: {nome}"
+                texto = f"unknown tool: {nome}"
             responder(
                 identificador,
                 {"content": [{"type": "text", "text": texto}], "isError": False},

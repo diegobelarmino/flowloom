@@ -1,14 +1,14 @@
 [
   {
-    "text": "Vou consultar o catálogo.",
+    "text": "Let me check the catalog.",
     "tool_calls": [
-      { "name": "catalogo.buscar", "arguments": { "termo": "parafuso" } }
+      { "name": "catalog.search", "arguments": { "term": "bolt" } }
     ]
   },
   {
-    "text": "Encontrei parafuso-m6 (1200 un.) e parafuso-m8 (340 un.). Há estoque suficiente para 500 unidades do M6."
+    "text": "Found bolt-m6 (1200 units) and bolt-m8 (340 units). There is enough stock for 500 units of the M6."
   },
   {
-    "text": "Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga."
+    "text": "Summary: use bolt-m6 ($0.35, 1200 in stock). It covers the 500 units with room to spare."
   }
 ]

@@ -34,18 +34,18 @@ flowloom run examples/flow-deepseek.toml --task "I need 500 M6 bolts"
 
 ```
 $ flowloom run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
-Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
+Summary: use bolt-m6 ($0.35, 1200 in stock). It covers the 500 units with room to spare.
 
 $ flowloom replay run.jsonl
 replay: 10 event(s) recorded, 10 produced
-output: Resumo: use parafuso-m6 (R$ 0,35, 1200 em estoque). Atende a necessidade de 500 unidades com folga.
+output: Summary: use bolt-m6 ($0.35, 1200 in stock). It covers the 500 units with room to spare.
 trace identical
 
 $ flowloom report run.jsonl
-flow: catalogo-sequencial
+flow: catalog-sequential
 agent                calls    prompt  completion    tokens        cost
-pesquisador              2         0           0         0    0.000000
-relator                  1         0           0         0    0.000000
+researcher               2         0           0         0    0.000000
+writer                   1         0           0         0    0.000000
 total                    3         0           0         0    0.000000
 no usage recorded: use a real model (traces from ScriptedModel have no usage).
 ```
@@ -98,24 +98,24 @@ flowloom run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
 
 ```toml
 [flow]
-name = "catalogo-sequencial"
+name = "catalog-sequential"
 type = "sequential"           # or "supervisor"
 script = "script.json"        # scripted model (deterministic)
 
-[servers.catalogo]
-command = ["python", "examples/servers/catalogo.py"]
+[servers.catalog]
+command = ["python", "examples/servers/catalog.py"]
 
 [[agents]]
-name = "pesquisador"
+name = "researcher"
 prompt = """
 You query the parts catalog.
-Use catalogo.buscar when you need data and answer in Portuguese.
+Use catalog.search when you need data and answer with the SKUs and stock you found.
 """
-tools = ["catalogo.buscar"]
+tools = ["catalog.search"]
 max_steps = 3
 
 [[agents]]
-name = "relator"
+name = "writer"
 prompt = "Write a short summary with a final recommendation."
 ```
 
@@ -152,7 +152,7 @@ DeepSeek speaks the OpenAI protocol, so it is a first-class target:
 
 ```bash
 export DEEPSEEK_API_KEY=sk-...
-flowloom run examples/flow-deepseek.toml --task "preciso de 500 parafusos M6"
+flowloom run examples/flow-deepseek.toml --task "I need 500 M6 bolts"
 ```
 
 ```toml
@@ -168,8 +168,8 @@ temperature = 0.0
 other OpenAI-compatible gateway (OpenAI, Together, vLLM, Ollama) uses the same table,
 just with a different `base_url`, `model` and `api_key_env`.
 
-Tool names are namespaced (`catalogo.buscar`) but the API rejects dots in function
-names, so the adapter sends `catalogo__buscar` and maps the answer back.
+Tool names are namespaced (`catalog.search`) but the API rejects dots in function
+names, so the adapter sends `catalog__search` and maps the answer back.
 
 ## Determinism
 
@@ -178,8 +178,8 @@ The 0.1 model is `ScriptedModel`: a JSON list of replies, consumed in order.
 ```json
 [
   { "text": "Let me check the catalog.",
-    "tool_calls": [{ "name": "catalogo.buscar", "arguments": { "termo": "parafuso" } }] },
-  { "text": "Found parafuso-m6 with 1200 units." }
+    "tool_calls": [{ "name": "catalog.search", "arguments": { "term": "bolt" } }] },
+  { "text": "Found bolt-m6 with 1200 units." }
 ]
 ```
 
@@ -189,9 +189,9 @@ That is what makes the tests offline: `tests/stub_server.py` is a real stdio MCP
 ## Trace
 
 ```json
-{"ts": 1796941755.923, "event": "flow.start", "flow": "catalogo-sequencial", "kind": "sequential", "source": "examples/flow.toml"}
-{"ts": 1796941755.924, "event": "agent.reply", "agent": "pesquisador", "step": 1, "text": "", "tool_calls": [{"name": "catalogo.buscar", "arguments": {"termo": "parafuso"}, "id": ""}], "usage": {"prompt_tokens": 412, "completion_tokens": 18, "total_tokens": 430}}
-{"ts": 1796941755.924, "event": "tool.result", "agent": "pesquisador", "tool": "catalogo.buscar", "result": "parafuso-m6: ..."}
+{"ts": 1796941755.923, "event": "flow.start", "flow": "catalog-sequential", "kind": "sequential", "source": "examples/flow.toml"}
+{"ts": 1796941755.924, "event": "agent.reply", "agent": "researcher", "step": 1, "text": "", "tool_calls": [{"name": "catalog.search", "arguments": {"term": "bolt"}, "id": ""}], "usage": {"prompt_tokens": 412, "completion_tokens": 18, "total_tokens": 430}}
+{"ts": 1796941755.924, "event": "tool.result", "agent": "researcher", "tool": "catalog.search", "result": "bolt-m6: ..."}
 ```
 
 Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
@@ -202,10 +202,10 @@ Events: `flow.start`, `agent.start`, `agent.reply`, `tool.result`, `agent.done`,
 Because every reply is in the trace, a run can be reproduced without a model:
 
 ```bash
-flowloom run examples/flow.toml --task "preciso de 500 parafusos M6" --trace run.jsonl
+flowloom run examples/flow.toml --task "I need 500 M6 bolts" --trace run.jsonl
 flowloom replay run.jsonl
 # replay: 10 event(s) recorded, 10 produced
-# output: Resumo: use parafuso-m6 ...
+# output: Summary: use bolt-m6 ...
 # trace identical
 ```
 
@@ -224,10 +224,10 @@ Every `agent.reply` records the provider `usage`, so a run can be audited:
 
 ```bash
 flowloom report run.jsonl --price-in 0.27 --price-out 1.10
-# flow: catalogo-deepseek
+# flow: catalog-deepseek
 # agent                calls    prompt  completion    tokens        cost
-# pesquisador              2       900          40       940    0.000287
-# relator                  1       300          25       325    0.000108
+# researcher               2       900          40       940    0.000287
+# writer                   1       300          25       325    0.000108
 # total                    3      1200          65      1265    0.000395
 ```
 
